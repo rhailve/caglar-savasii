@@ -10,6 +10,14 @@
 <meta name="theme-color" content="#161120">
 <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' fill='%23161120'/%3E%3Cpath d='M90 28 L118 62 L104 62 L104 140 L76 140 L76 62 L62 62 Z' fill='%23D08B3C'/%3E%3C/svg%3E">
 <meta name="format-detection" content="telephone=no">
+<!-- GUVENLIK: GitHub Pages HTTP basligi ayarlayamadigi icin meta ile uygulanir.
+     Oyun tek dosya; hicbir dis betik/stil/baglanti kullanmaz. Bu politika
+     disaridan betik yuklenmesini ve her turlu ag cagrisini tamamen engeller,
+     yani bir gun bir enjeksiyon olsa bile veri disari sizdirilamaz.
+     NOT: frame-ancestors meta ile calismaz; cerceveleme korumasi ancak
+     sunucu basligiyla (ya da kendi alan adiniza gecince) eklenebilir. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; media-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
 <title>Çağlar Savaşı — Prototip</title>
 <style>
 :root{
@@ -127,6 +135,10 @@ body.egitim-acik #game{padding-bottom:172px}
 .tut-alt{display:flex;justify-content:space-between;align-items:center;margin-top:9px;gap:8px}
 .tut-atla{background:none;border:none;color:var(--dim);font-size:13px;text-decoration:underline;padding:12px 4px;min-height:44px}
 .tut-ileri{background:var(--ember);border:none;color:#1A1208;padding:12px 26px;border-radius:5px;font-size:14px;min-height:44px}
+.ay-yedekkutu{width:100%;background:#0E1016;color:var(--parch);border:1px solid var(--line);
+  border-radius:5px;padding:8px;font-family:monospace;font-size:11px;resize:vertical;margin-top:6px}
+.ay-yedekbtn{display:flex;gap:8px;margin:8px 0 4px}
+.ay-yedekbtn .ay-btn{flex:1;min-height:44px}
 .tut-vurgu{position:relative;outline:2px solid var(--ember);outline-offset:2px;border-radius:6px;
   animation:tutpulse 1.1s ease-in-out infinite}
 @keyframes tutpulse{0%,100%{outline-color:rgba(242,169,59,.95)}50%{outline-color:rgba(242,169,59,.25)}}
@@ -234,18 +246,94 @@ body.egitim-acik #game{padding-bottom:172px}
 #endtxt .od{display:block;font-size:13px;color:var(--parch);padding:3px 0}
 #hatakutu{display:none;background:#4a1220;color:#ffd9d9;border:1px solid #C24B4B;
   padding:10px 12px;margin:10px;border-radius:4px;font-size:12.5px;font-family:monospace;word-break:break-word}
+
+/* ===== MOBIL (v31) ===== */
+html,body{overscroll-behavior:none}
+body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+textarea,input{-webkit-user-select:text;user-select:text}
+button{touch-action:manipulation}
+.modal{padding:calc(16px + env(safe-area-inset-top,0px)) calc(16px + env(safe-area-inset-right,0px)) calc(16px + env(safe-area-inset-bottom,0px)) calc(16px + env(safe-area-inset-left,0px))}
+.mbox{max-height:100%;overflow-y:auto;overscroll-behavior:contain}
+#menumodal,#infomodal,#endscr{z-index:70}
+/* ===== YATAY SAVAS: sahne tam ekran, bilgiler gokyuzune, 10 birim tek sirada =====
+   Kosul game.js icindeki YATAY_KOSUL ile ayni olmali. */
+@media (orientation:landscape) and (min-width:560px){
+  #game{--dik:calc(100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));
+    --yan:calc(100vw - env(safe-area-inset-left,0px) - env(safe-area-inset-right,0px));
+    --ub:clamp(62px,calc(var(--dik) - var(--yan)*.38 - 8px),112px);
+    max-width:none;height:var(--dik);padding:3px 6px;overflow:hidden}
+  body.egitim-acik #game{padding-bottom:3px}
+  #wrap{display:grid;height:100%;grid-template-columns:minmax(0,1fr);grid-template-rows:auto var(--ub);gap:4px;align-content:center}
+  #cv,.topbar,.cagbtn,.yatirim,#tavsiye,#toast{grid-row:1;grid-column:1}
+  #cv{justify-self:center;align-self:start;border-radius:6px}
+  .topbar,.cagbtn,.yatirim{z-index:2;margin:0}
+  .topbar{align-self:start;flex-wrap:nowrap;gap:8px;padding:5px 8px;background:rgba(20,28,38,.72);border-radius:6px 6px 0 0;font-size:13px}
+  .topbar .gold{font-size:16px;min-width:80px;white-space:nowrap}
+  .topbar .agebadge{white-space:nowrap}
+  .menubtn{width:42px;height:32px}
+  .cagbtn{align-self:start;justify-self:start;margin:47px 0 0 6px;width:calc(38% - 9px);min-height:36px;padding:4px 8px;font-size:12px;background:rgba(29,40,54,.88)}
+  .yatirim{align-self:start;justify-self:end;margin:47px 6px 0 0;width:calc(62% - 9px);grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+  .towerbtn{min-height:36px;padding:4px 9px;font-size:12px;gap:6px;background:rgba(29,40,54,.88);opacity:1}
+  .towerbtn b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+  .towerbtn small{font-size:11px;white-space:nowrap}
+  .towerbtn:disabled{opacity:.72}
+  #tavsiye,#toast{z-index:1;align-self:end;margin:0;min-height:0;padding:0 10px;pointer-events:none;
+    color:#FFE3B0;text-shadow:0 1px 3px #000,0 0 5px #000;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #tavsiye{margin-bottom:19px} #toast{margin-bottom:3px;color:#F5E9D0;font-size:11.5px}
+  .units{grid-row:2;margin:0;height:var(--ub);grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:4px;
+    width:100%;max-width:1250px;justify-self:center}
+  .ub{height:100%;min-height:0}
+  .ub-gor{aspect-ratio:auto;flex:1;min-height:0}
+  .ub u{flex:none;min-height:0;padding:2px 1px;font-size:9.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;width:100%}
+  .ub-stat{flex:none}
+  #tutkutu{bottom:auto;top:calc(92px + env(safe-area-inset-top,0px));max-width:620px;padding:7px 12px}
+  .tut-ust{margin-bottom:2px} #tuttx{font-size:12.5px;line-height:1.4}
+  .tut-alt{margin-top:2px} .tut-atla,.tut-ileri{min-height:40px;padding:6px 18px} .tut-atla{padding-left:0}
+  #cardmodal{z-index:70} #cardmodal .mbox{max-width:760px}
+  #cardlist{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px} #cardlist .card{margin:0}
+  .am-logo{padding:10px 0 8px} .am-logo h1{font-size:25px} .am-logo .sub{margin-bottom:0}
+  .am-menu{grid-template-columns:1fr 1fr}
+}
+@media (orientation:landscape) and (min-width:560px) and (max-width:799px){
+  .towerbtn{flex-direction:column;justify-content:center;gap:0;min-height:40px;padding:2px 6px;line-height:1.25}
+  .towerbtn b{max-width:100%} .cagbtn{min-height:40px}
+}
+/* telefon yatayken: pencereler kisa ekrana sigsin */
+@media (orientation:landscape) and (max-height:500px){
+  .modal{padding-top:calc(8px + env(safe-area-inset-top,0px));padding-bottom:calc(8px + env(safe-area-inset-bottom,0px))}
+  .mbox{padding:12px 16px} .mbox-genis{padding:0 14px 12px;max-width:620px;max-height:100%}
+  .mbox h2{margin-bottom:8px}
+  #menumodal .mbox{max-width:560px} .menuitem{padding:8px 13px;margin-bottom:6px}
+  #ayarmodal .mbox,#kgmodal .mbox,#vitrinmodal .mbox,#infomodal .mbox{display:flex;flex-direction:column;overflow:hidden}
+  #ayarmodal .big,#kgmodal .big.vt-kapat,#vitrinmodal .big.vt-kapat,#infomodal .big,.mbox h2{flex:none}
+  #ayaricerik,#kgicerik,#vitrinicerik,#infoicerik{flex:1 1 auto;min-height:0;max-height:none;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain}
+  #vitrinicerik{margin:0 -14px;padding:0 14px}
+  .vt-kapak img{max-height:130px}
+  .ub-stat{display:none}
+}
 </style>
 </head>
 <body>
 <div id="hatakutu"></div>
 <script>
-window.onerror=function(msg,src,ln,col){
+function hataGoster(mesaj){
   var d=document.getElementById('hatakutu');
-  if(d){ d.style.display='block';
-    d.textContent='Hata: '+msg+'  (satır '+ln+':'+col+')'; }
+  if(d){ d.style.display='block'; d.textContent=String(mesaj).slice(0,300); }
+}
+window.onerror=function(msg,src,ln,col){
+  hataGoster('Hata: '+msg+'  (satır '+ln+':'+col+')');
   return false;
 };
+// yakalanmamis soz (promise) hatalari da sessiz kalmasin
+window.addEventListener('unhandledrejection',function(e){
+  hataGoster('Hata: '+((e&&e.reason&&e.reason.message)||e&&e.reason||'bilinmeyen'));
+});
 </script>
+<!-- MUZIK: ayri dosya olarak durur, oyun dosyasina gomulmez.
+     Goreli yol oldugu icin mobil pakete tasindiginda da calisir. -->
+<audio id="muzmenu"  loop preload="auto" src="muzik/menu.mp3"></audio>
+<audio id="muzsavas" loop preload="none" src="muzik/savas.mp3"></audio>
+
 <!-- ANA MENU -->
 <div class="screen" id="anamenu">
   <div class="am-logo">
@@ -336,6 +424,14 @@ window.onerror=function(msg,src,ln,col){
     </div>
   </div>
 
+    <div class="modal" id="infomodal">
+      <div class="mbox">
+        <h2 data-i18n="Birim bilgisi">Birim bilgisi</h2>
+        <div id="infoicerik"></div>
+        <button class="big" data-eylem="bilgikapat" style="width:100%;margin-top:6px" data-i18n="Kapat">Kapat</button>
+      </div>
+    </div>
+
 <div class="screen" id="game">
   <div id="wrap">
     <div class="topbar">
@@ -364,13 +460,6 @@ window.onerror=function(msg,src,ln,col){
       <div class="tut-alt">
         <button class="tut-atla" data-eylem="tutatla" data-i18n="Eğitimi atla">Eğitimi atla</button>
         <button class="tut-ileri" id="tutileri" data-eylem="tutileri">Devam</button>
-      </div>
-    </div>
-    <div class="modal" id="infomodal">
-      <div class="mbox">
-        <h2 data-i18n="Birim bilgisi">Birim bilgisi</h2>
-        <div id="infoicerik"></div>
-        <button class="big" data-eylem="bilgikapat" style="width:100%;margin-top:6px" data-i18n="Kapat">Kapat</button>
       </div>
     </div>
     <div class="modal" id="menumodal">
@@ -437,7 +526,7 @@ const SAYAN_SURE=90;               // ustalik puani icin asgari mac suresi (sn)
 
 function bosKayit(){
   return {
-    surum:1, gold:0, pass:false, tutorial:false,
+    surum:1, gold:0, pass:false, tutorial:false, muzik:true, ses:true, yon:'oto',
     kategori:{inf:0,rng:0,cav:0,hvy:0,mag:0,sup:0},
     ustalik:{},                                   // birimAnahtari -> puan
     ist:{mac:0,galibiyet:0,maglubiyet:0,birim:0,oldurme:0,cagAtlama:0,gorevTamam:0,civGalip:{}},
@@ -446,17 +535,65 @@ function bosKayit(){
     basarim:{}
   };
 }
+// --- KAYIT DOGRULAMA ---
+// Kayit tarayicida durur, yani oyuncunun elinde. Bu dogrulama bir kopya
+// korumasi DEGILDIR (gercek kopya korumasi ancak sunucuyla olur); iki isi var:
+//  1) Kayittan gelen degerlerin arayuz metnine karisip HTML enjekte etmesini onler.
+//  2) Bozuk/eksik kayitta oyunun coksun yerine makul bir duruma donmesini saglar.
+function _sayi(v,enAz,enCok){
+  const n=Math.floor(Number(v));
+  if(!isFinite(n)) return enAz;
+  return Math.max(enAz,Math.min(enCok,n));
+}
+function _mantik(v){ return v===true; }
+function _tarih(v){ return (typeof v==='string' && /^\d{4}-\d{1,2}-\d{1,2}$/.test(v)) ? v : ''; }
+function temizKayit(ham){
+  const b=bosKayit();
+  if(!ham || typeof ham!=='object' || Array.isArray(ham)) return b;
+  b.gold=_sayi(ham.gold,0,1e9);
+  b.pass=_mantik(ham.pass);
+  b.tutorial=_mantik(ham.tutorial);
+  b.muzik = (ham.muzik===undefined) ? true : _mantik(ham.muzik);
+  b.ses = (ham.ses===undefined) ? true : _mantik(ham.ses);
+  b.yon = (ham.yon==='dikey'||ham.yon==='yatay') ? ham.yon : 'oto';
+  if(ham.dil==='tr'||ham.dil==='en') b.dil=ham.dil;
+  b.ilkGal=_tarih(ham.ilkGal);
+  // kategori: yalnizca bilinen 6 kategori, gecerli seviye araliginda
+  const hk=(ham.kategori&&typeof ham.kategori==='object')?ham.kategori:{};
+  for(const a in b.kategori) b.kategori[a]=_sayi(hk[a],0,KAT_MALIYET.length);
+  // ustalik: yalnizca gercek birim anahtarlari
+  const hu=(ham.ustalik&&typeof ham.ustalik==='object')?ham.ustalik:{};
+  for(const k in hu) if(UNITS[k]) b.ustalik[k]=_sayi(hu[k],0,1e7);
+  // istatistikler: yalnizca bilinen alanlar
+  const hi=(ham.ist&&typeof ham.ist==='object')?ham.ist:{};
+  for(const a in b.ist){
+    if(a==='civGalip') continue;
+    b.ist[a]=_sayi(hi[a],0,1e9);
+  }
+  const hc=(hi.civGalip&&typeof hi.civGalip==='object')?hi.civGalip:{};
+  for(const c in hc) if(CIVKADRO[c]) b.ist.civGalip[c]=_sayi(hc[c],0,1e9);
+  // gunluk gorevler: yalnizca havuzdaki gorev kimlikleri
+  const hg=(ham.gorev&&typeof ham.gorev==='object')?ham.gorev:{};
+  b.gorev.tarih=_tarih(hg.tarih);
+  if(Array.isArray(hg.gunluk)){
+    for(const s of hg.gunluk.slice(0,10)){
+      if(!s||typeof s!=='object') continue;
+      const t=GOREV_HAVUZ.find(x=>x.id===s.id);
+      if(!t) continue;
+      b.gorev.gunluk.push({id:t.id, ilerleme:_sayi(s.ilerleme,0,t.hedef), alindi:_mantik(s.alindi)});
+    }
+  }
+  if(!b.gorev.gunluk.length) b.gorev.tarih='';
+  // basarimlar: yalnizca tanimli kimlikler
+  const hb=(ham.basarim&&typeof ham.basarim==='object')?ham.basarim:{};
+  for(const id in hb) if(BASARIMLAR.some(x=>x.id===id) && hb[id]===true) b.basarim[id]=true;
+  return b;
+}
 function kayitYukle(){
   try{
     const ham=localStorage.getItem(KAYIT_ANAHTAR);
     if(!ham) return bosKayit();
-    const k=JSON.parse(ham), b=bosKayit();
-    // eksik alanlari tamamla (eski kayitlar bozulmasin)
-    for(const a in b) if(k[a]===undefined) k[a]=b[a];
-    for(const a in b.kategori) if(k.kategori[a]===undefined) k.kategori[a]=0;
-    for(const a in b.ist) if(k.ist[a]===undefined) k.ist[a]=b.ist[a];
-    if(k.ilkGal===undefined) k.ilkGal='';
-    return k;
+    return temizKayit(JSON.parse(ham));
   }catch(e){ return bosKayit(); }
 }
 function kayitYaz(){
@@ -735,7 +872,7 @@ const EN={
  'Every unit belongs to a category, and its icon tells you which: shield for infantry, bow for ranged, horse for cavalry, armour for heavy, purple staff for magic, green staff for support.',
 'Kategoriler birbirini yener: Süvari → Menzilli → Piyade → Büyü → Ağır → Süvari. Doğru karşılığı basarsan 2.5 kat hasar verirsin.':
  'Categories beat each other: Cavalry → Ranged → Infantry → Magic → Heavy → Cavalry. Deploy the right answer and you deal 2.5x damage.',
-'Canvas altındaki turuncu satır, rakibin neye yüklendiğini ve önerilen karşılığı söyler. Şimdi birkaç birim daha bas ve savaşı izle.':
+'Turuncu satır, rakibin neye yüklendiğini ve önerilen karşılığı söyler. Şimdi birkaç birim daha bas ve savaşı izle.':
  'The orange line under the battlefield tells you what the enemy is massing and suggests an answer. Deploy a few more units and watch the battle.',
 'Bir birim butonuna basılı tutarsan detay kartı açılır: can, hasar, menzil ve kime karşı güçlü olduğu. Dene.':
  'Press and hold a unit button to open its detail card: HP, damage, range and what it is strong against. Give it a try.',
@@ -751,10 +888,27 @@ const EN={
  'That is all. When the match ends you earn gold, mastery points and quest progress, which you spend in the Headquarters. Good hunting!',
 'Can emme':'Lifesteal','Delici hasar':'Piercing damage','Büyücüye hasar':'Damage to mages',
 'Ok direnci':'Arrow resistance','Şu an':'Now','Sonraki seviye':'Next level','Güçlendirme bedeli':'Upgrade cost',
-'Çağ':'Age','Çağa geç':'Advance to age','Çağ hazır':'Age ready','(harcadıkça dolar)':'(fills as you spend)',
+'Çağ':'Age','Çağa geç':'Age: advance','Çağ hazır':'Age ready','(harcadıkça dolar)':'(fills as you spend)',
 'gold gerekiyor':'gold required','son çağ':'final age',
 'Premium Pass\'i dene (prototip: bedava aç)':'Try Premium Pass (prototype: unlock free)',
 'Premium\'u kapat (prototip)':'Disable Premium (prototype)',
+'Üs saldırısı güçlendi — hasar ':'Base attack upgraded — damage ',
+'Yeni savaş — rakip: ':'New battle — opponent: ',' birimlere güçlü':' units: strong against',
+'Maç 90 saniyeden kısa: ustalık puanı verilmedi':'Match under 90 seconds: no mastery points',
+'Ses efektleri':'Sound effects','Kılıç, ok, büyü ve buton sesleri':'Sword, arrow, magic and button sounds',
+'Ekran yönü':'Screen orientation','Otomatik: telefonu çevirince döner':'Auto: rotates with your phone',
+'Otomatik':'Auto','Dikey':'Portrait','Yatay':'Landscape',
+'Müzik':'Music','Menüde ve savaşta arka plan müziği':'Background music in menus and battle',
+'Kaydı yedekle':'Back up your save',
+'İlerleme yalnızca bu cihazda durur. Site verisi silinirse kaybolur.':'Progress is stored only on this device. Clearing site data erases it.',
+'Yedek metni buraya gelir / buraya yapıştırın':'Backup text appears here / paste it here',
+'Dışa aktar':'Export','İçe aktar':'Import',
+'Yedek hazır — metni kopyalayıp saklayın.':'Backup ready — copy the text and keep it safe.',
+'Yedek oluşturulamadı.':'Could not create the backup.',
+'Önce yedek metnini yapıştırın.':'Paste the backup text first.',
+'Yedek metni okunamadı.':'The backup text could not be read.',
+'Mevcut ilerlemenin üzerine yazılacak. Devam edilsin mi?':'This will overwrite your current progress. Continue?',
+'Yedek yüklendi.':'Backup loaded.',
 'Premium aktif:':'Premium active:',' 2 ekstra görev, %50 fazla görev ödülü ve %25 fazla maç goldu.':' 2 extra quests, 50% more quest reward and 25% more match gold.',
 'Günün ilk galibiyeti':'First win of the day'
 };
@@ -847,6 +1001,7 @@ function buyImza(t){
   const c=imzaCost(t);
   if(gold[t]<c) return false;
   gold[t]-=c; spent[t]+=c; imzaLvl[t]++;
+  if(t===0) ses('guclen');
   if(t===0) toast(L(UNITS[CIVKADRO[civOf(0)].imza].ad)+' — '+L('Seviye')+' '+imzaLvl[0]);
   checkAge(t); return true;
 }
@@ -951,7 +1106,7 @@ function cagAtla(t){
   const c=cagBedel(t);
   if(gold[t]<c) return false;
   gold[t]-=c; age[t]++;
-  if(t===0) macCag++;
+  if(t===0){ macCag++; ses('cag'); }
   if(t===0){ toast(['I.','II.','III.','IV.'][age[0]]+' '+L('Çağ')); openCards(); }
   else { const k=botPickCard(); toast(['I.','II.','III.','IV.'][age[1]]+' '+L('Çağ')+' · '+L(k)); }
   refreshButtons();
@@ -974,7 +1129,8 @@ function buyTower(t){
   const c=upCost(t);
   if(gold[t]<c||bases[t].lvl>=TOWER.maxLvl) return false;
   gold[t]-=c; spent[t]+=c; bases[t].lvl++;
-  if(t===0) toast('Üs saldırısı güçlendi — hasar '+towerDmg(0));
+  if(t===0) ses('guclen');
+  if(t===0) toast(L('Üs saldırısı güçlendi — hasar ')+Math.round(towerDmg(0)));
   checkAge(t); return true;
 }
 const freshMods=()=>({
@@ -1045,7 +1201,7 @@ function spawn(key,team){
   if(sahadaki(team)>=sahaLimit(team)){ if(team===0) toast(L('Saha dolu — önce yer açılmalı')); return false; }
   gold[team]-=s.cost; spent[team]+=s.cost;
   sbCd[team]=beklemeSuresi(s.cost)*mods[team].cd;
-  if(team===0){ harcamaBirim[key]=(harcamaBirim[key]||0)+s.cost; macBirim++; }
+  if(team===0){ harcamaBirim[key]=(harcamaBirim[key]||0)+s.cost; macBirim++; ses('bas'); }
   const hiz = s.cat==='rng' ? mods[team].rngRate : s.cat==='inf' ? mods[team].infRate : 1;
   units.push({id:nextId++,team,key,rate:hiz,x:team?940:60,y:252+rnd()*66,
     ...s,hp:s.maxhp,acd:rnd()*0.4,chargeOK:!!s.charge,javed:false,sil:false});
@@ -1100,7 +1256,7 @@ function tick(dt){
     for(const e of units){ if(e.team===t||e.hp<=0) continue;
       const dd=Math.abs(e.x-bases[t].x); if(dd<=TOWER.rng&&dd<bd){bd=dd;tgt=e;} }
     if(tgt){ tgt.hp-=towerDmg(t); bases[t].cd=TOWER.rate;
-      shots.push({x1:bases[t].x,y1:238,x2:tgt.x,y2:tgt.y,t:0.22});
+      shots.push({x1:bases[t].x,y1:238,x2:tgt.x,y2:tgt.y,t:0.22}); ses('kule');
       hitKill(tgt,{team:t,kule:true}); }
   }
   for(const sh of shots) sh.t-=dt;
@@ -1133,7 +1289,7 @@ function tick(dt){
           if(a.heal) continue;                       // sifacilar birbirini iyilestiremez
           const rr=a.hp/a.maxhp;
           if(rr<r&&rr<1&&Math.abs(a.x-u.x)<=u.rng){r=rr;tgt=a;} }
-        if(tgt){ tgt.hp=Math.min(tgt.maxhp,tgt.hp+u.heal*mods[u.team].healPow); u.acd=1; } }
+        if(tgt){ tgt.hp=Math.min(tgt.maxhp,tgt.hp+u.heal*mods[u.team].healPow); u.acd=1; ses('sifa'); } }
       if(n.ud>160&&n.based>160) u.x+=dir*u.spd*dt;
       continue;
     }
@@ -1159,7 +1315,7 @@ function tick(dt){
     if(u.blast){ for(const e of units){ if(e.team!==u.team&&e.hp>0&&Math.abs(e.x-u.x)<=60){ e.hp-=u.blast; e.sonVuran={team:u.team}; } } }
     if(u.refund) gold[u.team]+=u.refund;
   }
-  for(const u of units) if(u.hp<=0){ odulDagit(u); efekt.push({x:u.x,y:u.y,t:0.45,dur:0.45,tur:'toz',team:u.team}); }
+  for(const u of units) if(u.hp<=0){ ses('olum'); odulDagit(u); efekt.push({x:u.x,y:u.y,t:0.45,dur:0.45,tur:'toz',team:u.team}); }
   units=units.filter(u=>u.hp>0);
   if(bases[0].hp<=0||bases[1].hp<=0) endGame(bases[1].hp<=0);
 }
@@ -1171,6 +1327,7 @@ function doAttack(u,n){
   }
   const foe=(n.unit&&n.ud<=u.rng)?n.unit:null;
   if(u.cat==='mag'&&u.sil) return;
+  vurusSesi(u,foe);
   if(u.curse){
     if(foe){ const cm=(BEATS[u.cat]===foe.cat?mods[u.team].counterMul:1);
       foe.hp-=foe.maxhp*(u.curse+mods[u.team].curseBonus)*cm*magePow(u.team); foe.hurt=0.16; hitKill(foe,u); }
@@ -1239,8 +1396,8 @@ function openCards(){
     (function(btn,kart){
       var sec=function(e){ if(e&&e.preventDefault) e.preventDefault();
         if(!paused) return;
-        kart.fn(mods[0],0); owned[0].push(kart.ad); paused=false; kartBekliyor=false;
-        document.getElementById('cardmodal').style.display='none'; refreshButtons(); };
+        kart.fn(mods[0],0); owned[0].push(kart.ad); kartBekliyor=false;
+        document.getElementById('cardmodal').style.display='none'; durakTazele(); ses('kart'); refreshButtons(); };
       btn.onclick=sec;
       if(btn.addEventListener) btn.addEventListener('touchend',sec,false);
     })(b,c);
@@ -1914,9 +2071,19 @@ function simgeCiz(cat,x,y,r,takimRenk){
 const CATREN={inf:'#E8D9B5',rng:'#A8D06A',cav:'#F0B44A',hvy:'#C08FD0',mag:'#9A8CFF',sup:'#5FD9B0'};
 const CIZGI='#221A16';
 
+// Yatay savas duzeni: CSS'teki @media kosuluyla AYNI olmali
+const YATAY_KOSUL='(orientation:landscape) and (min-width:560px)';
+function yatayMi(){ return typeof window.matchMedia==='function' && !!window.matchMedia(YATAY_KOSUL).matches; }
 function boyutlandir(){
-  var oran=Math.min(window.devicePixelRatio||1,2);
-  var gen=cv.clientWidth||Math.min(900,window.innerWidth-28);
+  var oran=Math.min(window.devicePixelRatio||1,2), gen;
+  cv.style.width='';
+  if(yatayMi()){
+    // sahne hem genislige hem (birim cubugu dusuldukten sonra kalan) yukseklige sigmali
+    var kap=document.getElementById('game'), wr=document.getElementById('wrap');
+    var yuk=kap.clientHeight-document.getElementById('ubar').offsetHeight-10;
+    gen=Math.floor(Math.max(300,Math.min(wr.clientWidth,yuk*W/H)));
+    cv.style.width=gen+'px';
+  } else gen=cv.clientWidth||Math.min(900,window.innerWidth-28);
   cv.width=Math.round(gen*oran);
   cv.height=Math.round(gen*oran*H/W);
   cv.style.height=Math.round(gen*H/W)+'px';
@@ -2287,7 +2454,7 @@ const TUT=[
   vurgu:'ubar', bekle:null},
  {tx:'Kategoriler birbirini yener: Süvari → Menzilli → Piyade → Büyü → Ağır → Süvari. Doğru karşılığı basarsan 2.5 kat hasar verirsin.',
   vurgu:null, bekle:null},
- {tx:'Canvas altındaki turuncu satır, rakibin neye yüklendiğini ve önerilen karşılığı söyler. Şimdi birkaç birim daha bas ve savaşı izle.',
+ {tx:'Turuncu satır, rakibin neye yüklendiğini ve önerilen karşılığı söyler. Şimdi birkaç birim daha bas ve savaşı izle.',
   vurgu:'tavsiye', bekle:()=>macBirim>=4, sure:50},
  {tx:'Bir birim butonuna basılı tutarsan detay kartı açılır: can, hasar, menzil ve kime karşı güçlü olduğu. Dene.',
   vurgu:'ubar', bekle:()=>tutBilgi, sure:35},
@@ -2303,6 +2470,13 @@ const TUT=[
   vurgu:null, bekle:null}
 ];
 
+// Savas durmali mi? Tek dogru kaynak: her pencere kapanisinda yeniden hesaplanir.
+function pencereAcik(id){ const e=document.getElementById(id); return !!(e && e.style.display==='flex'); }
+function durakTazele(){
+  if(!civ[0]){ paused=false; return; }
+  const okuma = tutAktif && TUT[tutAdim] && !TUT[tutAdim].bekle;
+  paused = !!(over || kartBekliyor || okuma || pencereAcik('menumodal') || pencereAcik('infomodal'));
+}
 function tutBasla(){
   tutAktif=true; tutAdim=0; tutSayac=0; tutBilgi=false;
   document.getElementById('tutkutu').style.display='block';
@@ -2314,8 +2488,7 @@ function tutGoster(){
   if(!a){ tutBitir(true); return; }
   tutSayac=0;
   // okuma adimi ise savasi dondur, eylem adimi ise devam ettir
-  if(!a.bekle){ paused=true; }
-  else if(!kartBekliyor){ paused=false; }
+  durakTazele();
   if(typeof refreshButtons==='function') refreshButtons();
   const tx=document.getElementById('tuttx');
   if(tx) tx.textContent=L(a.tx);
@@ -2340,7 +2513,7 @@ function tutIleri(){
 function tutBitir(tamamlandi){
   tutAktif=false; tutVurgula(null);
   if(document.body) document.body.className=(document.body.className||'').replace(/\s*egitim-acik/g,'');
-  if(!kartBekliyor && !over) paused=false;
+  durakTazele();
   const k=document.getElementById('tutkutu'); if(k) k.style.display='none';
   if(tamamlandi){ KAYIT.tutorial=true; kayitYaz(); }
 }
@@ -2357,6 +2530,228 @@ function tutKontrol(dt){
 
 // ==== EKRAN YONLENDIRICI ====
 const EKRANLAR=['anamenu','select','medeniyetler'];
+
+// ==== MUZIK ====
+// Iki parca ayri dosyada durur ve <audio loop> ile calar. Dosyalar dikissiz
+// dongu olacak sekilde hazirlandi (sonu basina capraz gecisli), bu yuzden
+// oynatma tarafi bilerek basit tutuldu: mobil pakete tasirken ek is cikmasin.
+const MUZIK = { menu:null, savas:null, suan:null, acikDeg:true, kilitAcildi:false, sondurme:null };
+function muzikOge(ad){
+  if(ad==='savas'){ if(!MUZIK.savas) MUZIK.savas=document.getElementById('muzsavas'); return MUZIK.savas; }
+  if(!MUZIK.menu) MUZIK.menu=document.getElementById('muzmenu'); return MUZIK.menu;
+}
+function muzikAcik(){ return KAYIT && KAYIT.muzik!==false; }
+// yumusak gecis: sert kesme yerine 0.4 sn'de kis/ac
+function muzikSondur(o, hedef, bitince){
+  if(!o) { if(bitince) bitince(); return; }
+  if(MUZIK.sondurme){ clearInterval(MUZIK.sondurme); MUZIK.sondurme=null; }
+  const bas=o.volume, adim=(hedef-bas)/8;
+  let i=0;
+  MUZIK.sondurme=setInterval(function(){
+    i++;
+    try{ o.volume=Math.max(0,Math.min(1,bas+adim*i)); }catch(e){}
+    if(i>=8){ clearInterval(MUZIK.sondurme); MUZIK.sondurme=null; if(bitince) bitince(); }
+  },50);
+}
+function muzikCal(hangi){
+  if(!muzikAcik()){ muzikDur(); return; }
+  const yeni=muzikOge(hangi);
+  if(MUZIK.suan===hangi){
+    // Ayni parca zaten secili. Tarayici ilk denemeyi engellemis olabilir
+    // (ses ancak kullanici dokununca acilir), o yuzden duruyorsa tekrar dene.
+    if(yeni && yeni.paused){
+      try{ const s=yeni.play(); if(s&&s.catch) s.catch(function(){}); muzikSondur(yeni,0.6); }catch(e){}
+    }
+    return;
+  }
+  const eski=MUZIK.suan?muzikOge(MUZIK.suan):null;
+  MUZIK.suan=hangi;
+  const basla=function(){
+    if(!yeni) return;
+    try{
+      yeni.volume=0;
+      const s=yeni.play();
+      if(s && s.catch) s.catch(function(){});   // tarayici izin vermediyse sessizce gec
+      muzikSondur(yeni, 0.6);
+    }catch(e){}
+  };
+  if(eski && eski!==yeni) muzikSondur(eski, 0, function(){ try{ eski.pause(); eski.currentTime=0; }catch(e){} basla(); });
+  else basla();
+}
+function muzikDur(){
+  for(const a of ['menu','savas']){
+    const o=muzikOge(a); if(!o) continue;
+    try{ o.pause(); o.currentTime=0; }catch(e){}
+  }
+  MUZIK.suan=null;
+}
+function muzikAyar(acik){
+  KAYIT.muzik=!!acik; kayitYaz();
+  if(!acik) muzikDur();
+  else { const h=(typeof civ!=='undefined' && civ[0]) ? 'savas' : 'menu'; MUZIK.suan=null; muzikCal(h); }
+}
+// iOS/Android ses motorunu ilk dokunusa kadar acmaz: ilk etkilesimde baslat
+function muzikKilidiAc(){
+  if(MUZIK.kilitAcildi) return;
+  MUZIK.kilitAcildi=true;
+  const h=(typeof civ!=='undefined' && civ[0]) ? 'savas' : 'menu';
+  muzikCal(h);
+}
+// uygulama arka plana atilinca sussun, donunce devam etsin
+if(typeof document!=='undefined' && document.addEventListener){
+  document.addEventListener('visibilitychange', function(){
+    const o=MUZIK.suan?muzikOge(MUZIK.suan):null; if(!o) return;
+    try{ if(document.hidden) o.pause(); else if(muzikAcik()) { const s=o.play(); if(s&&s.catch) s.catch(function(){}); } }catch(e){}
+  }, false);
+}
+
+
+// ==== SES EFEKTLERI ====
+// Dosya yok: sesler Web Audio ile aninda uretilir, bu yuzden mobil pakete
+// eklenecek bir sey yoktur ve internet gerekmez. Savasin tohumlu rastgeleligini
+// bozmamak icin burada rnd() DEGIL Math.random() kullanilir.
+const SES={cx:null, ana:null, gurultu:null, son:{}, aktif:0, kat:1};
+// Her sesin ses duzeyi: savas sesleri muzigin altinda kaybolmasin, sik calanlar yormasin
+const SES_GUC={kilic:7.76,agir:3.45,ok:7.53,buyu:4.83,sifa:2.95,olum:5.11,kule:8.01,us:4.42,bas:8.48,tik:6.88,guclen:3.25,kart:4.49,cag:2.51,zafer:3.57,yenilgi:3.53};
+const SES_ARA={kilic:0.07,agir:0.14,ok:0.06,buyu:0.10,sifa:0.35,olum:0.09,kule:0.15,us:0.18,bas:0.05,tik:0.05};
+function sesAcik(){ return !!KAYIT && KAYIT.ses!==false; }
+function sesKur(cx){                               // cikis zinciri (test icin ayri)
+  const sik=cx.createDynamicsCompressor(); sik.threshold.value=-8; sik.ratio.value=6; sik.attack.value=0.002;
+  const ana=cx.createGain(); ana.gain.value=0.5; ana.connect(sik);
+  // yumusak sinir: kalabalikta sesler toplansa da cikis hicbir zaman 0.9'u gecmez (cizirti olmaz)
+  const on=cx.createGain(), sinir=cx.createWaveShaper(), eg=new Float32Array(1025);
+  for(let i=0;i<1025;i++) eg[i]=0.9*Math.tanh((i/512-1)*4);
+  on.gain.value=0.25; sinir.curve=eg; sik.connect(on); on.connect(sinir); sinir.connect(cx.destination);
+  const b=cx.createBuffer(1,Math.floor(cx.sampleRate),cx.sampleRate), v=b.getChannelData(0);
+  for(let i=0;i<v.length;i++) v[i]=Math.random()*2-1;
+  SES.cx=cx; SES.ana=ana; SES.gurultu=b;
+}
+function sesHazirla(){                             // yalnizca kullanici dokununca cagrilir
+  if(!sesAcik()) return;
+  try{
+    if(!SES.cx){ const A=window.AudioContext||window.webkitAudioContext; if(!A) return; sesKur(new A()); }
+    if(SES.cx.state!=='running' && SES.cx.resume){ const s=SES.cx.resume(); if(s&&s.catch) s.catch(function(){}); }
+  }catch(e){ SES.cx=null; }
+}
+function _bitis(k){ SES.aktif++; k.onended=function(){ SES.aktif--; }; }
+// ton: f1'den f2'ye kayan nota; hisilti: suzulmus gurultu
+function _ton(t,tip,f1,f2,sure,guc){
+  guc*=SES.kat;
+  const c=SES.cx,o=c.createOscillator(),g=c.createGain();
+  o.type=tip; o.frequency.setValueAtTime(f1,t); o.frequency.exponentialRampToValueAtTime(Math.max(20,f2),t+sure);
+  g.gain.setValueAtTime(0.0001,t); g.gain.linearRampToValueAtTime(guc,t+0.006); g.gain.exponentialRampToValueAtTime(guc*0.03,t+sure); g.gain.linearRampToValueAtTime(0,t+sure+0.015);
+  o.connect(g); g.connect(SES.ana); _bitis(o); o.start(t); o.stop(t+sure+0.02);
+}
+function _hisilti(t,suz,f1,f2,sure,guc,q){
+  guc*=SES.kat;
+  const c=SES.cx,s=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain();
+  s.buffer=SES.gurultu; f.type=suz; f.Q.value=q||1;
+  f.frequency.setValueAtTime(f1,t); f.frequency.exponentialRampToValueAtTime(f2,t+sure);
+  g.gain.setValueAtTime(0.0001,t); g.gain.linearRampToValueAtTime(guc,t+0.005); g.gain.exponentialRampToValueAtTime(guc*0.03,t+sure); g.gain.linearRampToValueAtTime(0,t+sure+0.015);
+  s.connect(f); f.connect(g); g.connect(SES.ana); _bitis(s); s.start(t,Math.random()*0.4); s.stop(t+sure+0.02);
+}
+const SES_TARIF={
+  kilic:function(t,p){ _hisilti(t,'bandpass',4200*p,2600*p,0.07,0.35,1.5); _ton(t,'triangle',2300*p,1900*p,0.12,0.10); _ton(t,'sine',3500*p,3300*p,0.09,0.06); },
+  agir: function(t,p){ _ton(t,'sine',130*p,42,0.24,0.75); _hisilti(t,'lowpass',900,180,0.16,0.45); },
+  ok:   function(t,p){ _hisilti(t,'bandpass',1500*p,3600*p,0.11,0.28,3); _ton(t,'triangle',330*p,190*p,0.06,0.16); },
+  buyu: function(t,p){ _ton(t,'sine',420*p,980*p,0.20,0.17); _ton(t+0.03,'triangle',840*p,520*p,0.22,0.08); },
+  sifa: function(t){ _ton(t,'sine',660,665,0.20,0.11); _ton(t+0.08,'sine',990,995,0.26,0.09); },
+  olum: function(t,p){ _hisilti(t,'lowpass',1100*p,220,0.20,0.32); _ton(t,'sine',190*p,70,0.16,0.26); },
+  kule: function(t,p){ _ton(t,'square',240*p,85,0.10,0.13); _hisilti(t,'bandpass',900,400,0.13,0.32,1); },
+  us:   function(t,p){ _ton(t,'sine',95*p,48,0.20,0.55); _hisilti(t,'bandpass',620*p,280,0.12,0.40,1); },
+  bas:  function(t,p){ _ton(t,'triangle',260*p,390*p,0.09,0.24); _hisilti(t,'lowpass',700,300,0.06,0.16); },
+  tik:  function(t){ _ton(t,'triangle',620,470,0.045,0.16); },
+  guclen:function(t){ [392,523,659].forEach(function(f,i){ _ton(t+i*0.07,'triangle',f,f,0.18,0.20); }); },
+  kart: function(t){ _hisilti(t,'bandpass',1200,3000,0.12,0.18,1); _ton(t+0.05,'triangle',587,587,0.22,0.18); },
+  cag:  function(t){ [262,330,392,523].forEach(function(f,i){ _ton(t+i*0.10,'sawtooth',f,f,0.34,0.10); _ton(t+i*0.10,'sine',f/2,f/2,0.36,0.18); }); },
+  zafer:function(t){ [392,523,659,784].forEach(function(f,i){ _ton(t+i*0.14,'sawtooth',f,f,i===3?0.8:0.24,0.11); _ton(t+i*0.14,'triangle',f,f,i===3?0.9:0.26,0.18); }); },
+  yenilgi:function(t){ [330,294,247,196].forEach(function(f,i){ _ton(t+i*0.22,'triangle',f,f*0.985,i===3?0.9:0.32,0.22); }); }
+};
+function ses(ad){
+  const c=SES.cx;
+  if(!c || c.state!=='running' || !sesAcik() || !SES_TARIF[ad]) return false;
+  const t=c.currentTime, ara=SES_ARA[ad]||0;
+  if(SES.son[ad]!==undefined && t-SES.son[ad]<ara) return false;   // kalabalikta ust uste binmesin
+  if(SES.aktif>26 && ara) return false;                            // eski telefonu yormasin
+  SES.son[ad]=t;
+  SES.kat=SES_GUC[ad]||1;
+  try{ SES_TARIF[ad](t,0.92+Math.random()*0.16); }catch(e){ return false; }
+  return true;
+}
+function vurusSesi(u,hedefBirim){
+  if(u.arrow) ses('ok');
+  else if(u.cat==='mag') ses('buyu');
+  else if(!hedefBirim) ses('us');
+  else if(u.cat==='hvy') ses('agir');
+  else ses(u.drain?'buyu':'kilic');
+}
+function sesAyar(acik){ KAYIT.ses=!!acik; kayitYaz(); if(acik){ sesHazirla(); setTimeout(function(){ ses('guclen'); },60); } }
+
+// ==== MOBIL: geri tusu, ekran yonu, arka plan ====
+// Tarayicida ve telefon uygulamasinda (Capacitor) ayni kod calisir.
+// Uygulama eklentileri yoksa hepsi sessizce atlanir.
+function yerelMi(){ const C=window.Capacitor; return !!(C && C.isNativePlatform && C.isNativePlatform()); }
+function eklenti(ad){
+  const C=window.Capacitor; if(!yerelMi()) return null;
+  try{ return (C.Plugins&&C.Plugins[ad]) || (C.registerPlugin?C.registerPlugin(ad):null); }catch(e){ return null; }
+}
+// En ustteki seyi kapatir. false: kapatilacak bir sey kalmadi (ana menudeyiz)
+function geriTusu(){
+  if(pencereAcik('infomodal')){ bilgiKapat(); return true; }
+  if(pencereAcik('cardmodal')) return true;            // kart secmek zorunlu
+  if(pencereAcik('endscr')){ menuyeDon(); return true; }
+  if(pencereAcik('menumodal')){ menuKapat(); return true; }
+  if(pencereAcik('ayarmodal')){ ayarKapat(); return true; }
+  if(pencereAcik('kgmodal')){ kgKapat(); return true; }
+  if(pencereAcik('vitrinmodal')){ vitrinKapat(); return true; }
+  if(oyunBasladi){ menuAc(); return true; }
+  const a=document.getElementById('anamenu');
+  if(a && a.style.display==='none'){ ekranAc('anamenu'); return true; }
+  return false;
+}
+function kokteMi(){
+  if(oyunBasladi) return false;
+  for(const m of ['infomodal','ayarmodal','kgmodal','vitrinmodal']) if(pencereAcik(m)) return false;
+  const a=document.getElementById('anamenu'); return !a || a.style.display!=='none';
+}
+// Tarayicida geri tusu sayfadan cikarmasin: ana menu disindayken bir gecmis kaydi tutulur
+function gecmisTazele(){
+  if(yerelMi() || !window.history || !history.pushState) return;
+  try{ if(!kokteMi() && !(history.state&&history.state.oyun)) history.pushState({oyun:1},''); }catch(e){}
+}
+function yonUygula(){
+  const y=(KAYIT&&KAYIT.yon)||'oto', E=eklenti('ScreenOrientation'); if(!E) return;
+  try{
+    const s = y==='oto' ? E.unlock() : E.lock({orientation: y==='yatay'?'landscape':'portrait'});
+    if(s&&s.catch) s.catch(function(){});
+  }catch(e){}
+}
+function yonAyar(){
+  KAYIT.yon={oto:'dikey',dikey:'yatay',yatay:'oto'}[KAYIT.yon]||'oto';
+  kayitYaz(); yonUygula();
+}
+function arkaPlanaGecti(){                              // arama geldi, uygulama degisti…
+  if(oyunBasladi && !over && !kartBekliyor && !pencereAcik('infomodal')) menuAc();
+}
+// Parmakla kaydirma dokunus sayilmaz (yoksa listeyi kaydirirken satin alma/secim oluyordu)
+(function(){
+  if(!document.addEventListener) return;
+  let bx=0,by=0,kaydi=false;
+  document.addEventListener('touchstart',function(e){
+    const t=e.touches&&e.touches[0]; if(!t) return;
+    if(e.touches.length===1){ kaydi=false; bx=t.clientX; by=t.clientY; }
+  },{passive:true,capture:true});
+  document.addEventListener('touchmove',function(e){
+    const t=e.touches&&e.touches[0]; if(!t||kaydi) return;
+    if(Math.abs(t.clientX-bx)>12||Math.abs(t.clientY-by)>12) kaydi=true;
+  },{passive:true,capture:true});
+  document.addEventListener('touchend',function(e){
+    if(kaydi && e.stopPropagation) e.stopPropagation();
+  },{capture:true});
+  document.addEventListener('visibilitychange',function(){ if(document.hidden) arkaPlanaGecti(); },false);
+})();
+if(window.addEventListener) window.addEventListener('popstate',function(){ geriTusu(); gecmisTazele(); },false);
+
 function ekranAc(ad){
   if(EKRANLAR.indexOf(ad)<0) ad='anamenu';     // bilinmeyen ekran -> bos sayfa yerine ana menu
   for(const e of EKRANLAR){
@@ -2366,6 +2761,8 @@ function ekranAc(ad){
   const g=document.getElementById('game'); if(g) g.style.display='none';
   if(ad==='anamenu') anaMenuTazele();
   if(ad==='medeniyetler') medeniyetListesi();
+  if(ad==='select'){ const sv=muzikOge('savas'); if(sv&&sv.load) try{ sv.load(); }catch(e){} }  // savas parcasini onden hazirla
+  muzikCal('menu');
 }
 function anaMenuTazele(){
   const g=document.getElementById('amgold'); if(g) g.textContent=String(KAYIT.gold);
@@ -2384,9 +2781,34 @@ function medeniyetListesi(){
   kap.innerHTML=h;
 }
 // ==== AYARLAR ====
+function yedekDisaAktar(){
+  const t=document.getElementById('yedekkutu'); if(!t) return;
+  try{ t.value=JSON.stringify(KAYIT); if(t.select) t.select(); toast(L('Yedek hazır — metni kopyalayıp saklayın.')); }
+  catch(e){ toast(L('Yedek oluşturulamadı.')); }
+}
+function yedekIceAktar(){
+  const t=document.getElementById('yedekkutu'); if(!t) return;
+  const ham=(t.value||'').trim();
+  if(!ham){ toast(L('Önce yedek metnini yapıştırın.')); return; }
+  let coz=null;
+  try{ coz=JSON.parse(ham); }catch(e){ toast(L('Yedek metni okunamadı.')); return; }
+  if(!coz || typeof coz!=='object' || Array.isArray(coz)){ toast(L('Yedek metni okunamadı.')); return; }
+  if(typeof confirm==='function' && !confirm(L('Mevcut ilerlemenin üzerine yazılacak. Devam edilsin mi?'))) return;
+  KAYIT=temizKayit(coz);                 // ici bosaltilip dogrulanir
+  DIL=KAYIT.dil||DIL;
+  kayitYaz(); gorevleriTazele(); dilUygula(); ayarAc();
+  toast(L('Yedek yüklendi.'));
+}
 function ayarAc(){
   let h='<div class="ay-sat"><div><b>'+L('Dil')+'</b><span>'+(DIL==='tr'?'Türkçe':'English')+'</span></div>'
     +'<button class="ay-btn" data-dil="1">'+(DIL==='tr'?'English':'Türkçe')+'</button></div>';
+  h+='<div class="ay-sat"><div><b>'+L('Müzik')+'</b><span>'+L('Menüde ve savaşta arka plan müziği')+'</span></div>'
+    +'<button class="ay-btn" data-muzik="'+(muzikAcik()?'0':'1')+'">'+(muzikAcik()?L('Kapat'):L('Aç'))+'</button></div>';
+  h+='<div class="ay-sat"><div><b>'+L('Ses efektleri')+'</b><span>'+L('Kılıç, ok, büyü ve buton sesleri')+'</span></div>'
+    +'<button class="ay-btn" data-ses="'+(sesAcik()?'0':'1')+'">'+(sesAcik()?L('Kapat'):L('Aç'))+'</button></div>';
+  if(yerelMi())                                    // tarayici ekrani kilitleyemez, orada gosterilmez
+    h+='<div class="ay-sat"><div><b>'+L('Ekran yönü')+'</b><span>'+L('Otomatik: telefonu çevirince döner')+'</span></div>'
+      +'<button class="ay-btn" data-yon="1">'+L({oto:'Otomatik',dikey:'Dikey',yatay:'Yatay'}[KAYIT.yon]||'Otomatik')+'</button></div>';
   h+='<div class="ay-sat"><div><b>'+L('Premium Pass')+'</b><span>'+L('Prototip: ücretsiz açılır')+'</span></div>'
     +'<button class="ay-btn" data-kgpass="'+(KAYIT.pass?'0':'1')+'">'+(KAYIT.pass?L('Kapat'):L('Aç'))+'</button></div>';
   h+='<div class="ay-sat"><div><b>'+L('İstatistikler')+'</b><span>'
@@ -2394,6 +2816,13 @@ function ayarAc(){
     +KAYIT.ist.birim+' '+L('birim')+' · '+KAYIT.ist.oldurme+' '+L('öldürme')+'</span></div></div>';
   h+='<div class="ay-sat"><div><b>'+L('Eğitimi tekrar oynat')+'</b><span>'+L('Sonraki savaşta adım adım rehber açılır')+'</span></div>'
     +'<button class="ay-btn" data-eylem="egitim">'+L('Başlat')+'</button></div>';
+  h+='<div class="ay-sat ay-yedek"><div><b>'+L('Kaydı yedekle')+'</b><span>'
+    +L('İlerleme yalnızca bu cihazda durur. Site verisi silinirse kaybolur.')+'</span></div></div>';
+  h+='<textarea id="yedekkutu" class="ay-yedekkutu" rows="3" spellcheck="false" '
+    +'placeholder="'+L('Yedek metni buraya gelir / buraya yapıştırın')+'"></textarea>';
+  h+='<div class="ay-yedekbtn">'
+    +'<button class="ay-btn" data-eylem="yedekdisa">'+L('Dışa aktar')+'</button>'
+    +'<button class="ay-btn" data-eylem="yedekice">'+L('İçe aktar')+'</button></div>';
   h+='<div class="ay-sat"><div><b>'+L('Kaydı sıfırla')+'</b><span>'+L('Tüm ilerleme silinir, geri alınamaz')+'</span></div>'
     +'<button class="ay-btn ay-tehlike" data-sifirla="1">'+L('Sıfırla')+'</button></div>';
   document.getElementById('ayaricerik').innerHTML=h;
@@ -2562,7 +2991,7 @@ function bilgiAc(key){
 }
 function bilgiKapat(){
   document.getElementById('infomodal').style.display='none';
-  if(!kartBekliyor || !civ[0]) paused=false;
+  durakTazele();
   refreshButtons();
 }
 function kodeksAc(){
@@ -2573,7 +3002,7 @@ function kodeksAc(){
     const st=statFor(k,0), cat=UNITS[k].cat;
     h+='<button class="kd" data-birim="'+k+'"><b>'+st.ad+'</b>'
       +'<span>'+L(KATAD[cat])+' · '+st.cost+'g · '+st.maxhp+' '+L('can')+'</span>'
-      +'<i>'+KATAD[BEATS[cat]]+' birimlere güçlü</i></button>';
+      +'<i>'+L(KATAD[BEATS[cat]])+L(' birimlere güçlü')+'</i></button>';
   }
   document.getElementById('infoicerik').innerHTML=h;
   document.getElementById('infomodal').style.display='flex';
@@ -2673,7 +3102,7 @@ function buildUI(){
       +'<span class="ub-stat"><b class="ub-dmg"></b><b class="ub-hp"></b></span>';
     (function(btn,key){
       var zam=null, uzun=false;
-      var basla=function(){ uzun=false; if(zam) clearTimeout(zam);
+      var kay0=0, basla=function(){ uzun=false; kay0=document.documentElement.scrollTop; if(zam) clearTimeout(zam);
         zam=setTimeout(function(){ uzun=true; bilgiAc(key); },450); };
       var bitir=function(){ if(zam){ clearTimeout(zam); zam=null; } };
       var tikla=function(e){ if(e&&e.preventDefault) e.preventDefault();
@@ -2682,6 +3111,8 @@ function buildUI(){
       btn.onclick=tikla;
       if(btn.addEventListener){
         btn.addEventListener('touchstart',basla,{passive:true});
+        btn.addEventListener('touchmove',function(e){ const t=e.touches&&e.touches[0]; if(!t) return;
+          const r=btn.getBoundingClientRect(); if(t.clientX<r.left||t.clientX>r.right||t.clientY<r.top||t.clientY>r.bottom||document.documentElement.scrollTop!==kay0) bitir(); },{passive:true});
         btn.addEventListener('touchend',tikla,false);
         btn.addEventListener('touchcancel',bitir,false);
         btn.addEventListener('mousedown',basla,false);
@@ -2718,7 +3149,7 @@ function macSonuIsle(win){
           oduller.push('★ '+L(UNITS[k].ad)+' — '+['I','II','III','IV','V'][ustalikSeviye(k)-1]+'.'+L(' Ustalık açıldı!'));
       }
     }
-  } else oduller.push('Maç 90 sn\'den kısa: ustalık puanı verilmedi');
+  } else oduller.push(L('Maç 90 saniyeden kısa: ustalık puanı verilmedi'));
   gorevIlerlet('mac',1); gorevIlerlet('birim',macBirim);
   gorevIlerlet('oldurme',macOldurme); gorevIlerlet('cagAtlama',macCag);
   if(win){ gorevIlerlet('galibiyet',1); gorevIlerlet('civGalip',1); }
@@ -2728,6 +3159,7 @@ function macSonuIsle(win){
 }
 function endGame(win){
   if(over) return; over=true;
+  ses(win?'zafer':'yenilgi');
   if(tutAktif) tutBitir(true);
   const oduller=macSonuIsle(win);
   document.getElementById('endtitle').textContent = L(win?'Zafer!':'Yenilgi');
@@ -2749,7 +3181,7 @@ function menuAc(){
 }
 function menuKapat(){
   document.getElementById('menumodal').style.display='none';
-  if(!kartBekliyor || !civ[0]) paused=false;
+  durakTazele();
   refreshButtons();
 }
 function oyunuSifirla(){
@@ -2767,7 +3199,7 @@ function yenidenBasla(){
   if(!civ[0]) return;
   oyunuSifirla();
   buildUI(); refreshButtons();
-  toast('Yeni savaş — rakip: '+CIVS[civ[1]].ad);
+  toast(L('Yeni savaş — rakip: ')+L(CIVS[civ[1]].ad));
 }
 function menuyeDon(){
   tutBitir(false);
@@ -2786,7 +3218,7 @@ function hataGoster(m){
   var d=document.getElementById('hatakutu');
   if(d){ d.style.display='block'; d.textContent='Hata: '+m; }
 }
-var oyunBasladi=false;
+var oyunBasladi=false, donguVar=false;
 function medeniyetSec(key){
   if(oyunBasladi) return;            // cift dokunusa karsi kilit
   if(!key || !CIVS[key]){ hataGoster('Medeniyet bulunamadi: '+key); return; }
@@ -2794,7 +3226,7 @@ function medeniyetSec(key){
   try{
     var zs=document.getElementById('zorluksec');
     ZORLUK=(zs&&ZORLUKLAR[zs.value])||ZORLUKLAR.normal;
-    civ[0]=key;
+    civ[0]=key; paused=false;
     if(!KAYIT.tutorial || tutIstendi){
       ZORLUK=ZORLUKLAR.kolay;
       bases[0].hp=bases[0].max=BASE_HP*1.6;
@@ -2805,13 +3237,15 @@ function medeniyetSec(key){
     var others=Object.keys(CIVS).filter(function(k){return k!==key;});
     civ[1]=others[rndInt(others.length)];
     birimleriHazirla(civ[0]); birimleriHazirla(civ[1]);   // cizimleri onden yukle
+    muzikCal('savas');
     for(const e of EKRANLAR){ const el=document.getElementById(e); if(el) el.style.display='none'; }
     document.getElementById('game').style.display='block';
     toast(L('Rakip medeniyet: ')+L(CIVS[civ[1]].ad));
     if(!KAYIT.tutorial || tutIstendi){ tutIstendi=false; tutBasla(); }
     boyutlandir();
     buildUI(); refreshButtons();
-    requestAnimationFrame(loop);
+    boyutlandir();
+    if(!donguVar){ donguVar=true; last=0; requestAnimationFrame(loop); }
   }catch(e){
     oyunBasladi=false;
     hataGoster((e&&e.message?e.message:e)+' @ medeniyetSec');
@@ -2849,8 +3283,20 @@ function medeniyetSec(key){
     }
     return null;
   }
+  function menuTikSesi(el){
+    while(el && el!==document.body){
+      if(el.tagName==='BUTTON'){
+        if(el.disabled||!el.attributes) return;
+        for(const a of el.attributes) if(a.name.indexOf('data-')===0 && a.name!=='data-k' && a.name!=='data-kgyuk'){ ses('tik'); return; }
+        return;
+      }
+      el=el.parentNode;
+    }
+  }
   function isle(e){
     var hedef=e.target||e.srcElement;
+    sesHazirla(); menuTikSesi(hedef); setTimeout(gecmisTazele,0);
+    muzikKilidiAc();                      // tarayici sesi ilk dokunusa kadar acmaz
     if(nitelikBul(hedef,'data-dil')){ if(e.preventDefault) e.preventDefault();
       dilDegistir(DIL==='tr'?'en':'tr'); if(document.getElementById('ayarmodal').style.display==='flex') ayarAc(); return; }
     var ekr=nitelikBul(hedef,'data-ekran');
@@ -2859,14 +3305,19 @@ function medeniyetSec(key){
     var kgs=nitelikBul(hedef,'data-kgsekme');
     if(kgs){ if(e.preventDefault) e.preventDefault(); kgAc(kgs); return; }
     var kgy=nitelikBul(hedef,'data-kgyuk');
-    if(kgy){ if(e.preventDefault) e.preventDefault(); katYukselt(kgy); kgAc(); return; }
+    if(kgy){ if(e.preventDefault) e.preventDefault(); if(katYukselt(kgy)) ses('guclen'); kgAc(); return; }
     var kgg=nitelikBul(hedef,'data-kggorev');
-    if(kgg){ if(e.preventDefault) e.preventDefault(); gorevOdulAl(kgg); kgAc(); return; }
+    if(kgg){ if(e.preventDefault) e.preventDefault(); gorevOdulAl(kgg); ses('guclen'); kgAc(); return; }
     var kgb=nitelikBul(hedef,'data-kgbasarim');
-    if(kgb){ if(e.preventDefault) e.preventDefault(); basarimOdulAl(kgb); kgAc(); return; }
+    if(kgb){ if(e.preventDefault) e.preventDefault(); basarimOdulAl(kgb); ses('guclen'); kgAc(); return; }
     var kgp=nitelikBul(hedef,'data-kgpass');
     if(kgp){ if(e.preventDefault) e.preventDefault();
       KAYIT.pass=(kgp==='1'); KAYIT.gorev.tarih=''; gorevleriTazele(); kayitYaz(); kgAc(); return; }
+    var mz=nitelikBul(hedef,'data-muzik');
+    if(mz){ if(e.preventDefault) e.preventDefault(); muzikAyar(mz==='1'); ayarAc(); return; }
+    var sf=nitelikBul(hedef,'data-ses');
+    if(sf){ if(e.preventDefault) e.preventDefault(); sesAyar(sf==='1'); ayarAc(); return; }
+    if(nitelikBul(hedef,'data-yon')){ if(e.preventDefault) e.preventDefault(); yonAyar(); ayarAc(); return; }
     var sc=nitelikBul(hedef,'data-secciv');
     if(sc){ if(e.preventDefault) e.preventDefault(); vitrinKapat(); medeniyetSec(sc); return; }
     var bk=birimBul(hedef);
@@ -2874,7 +3325,9 @@ function medeniyetSec(key){
     var ey=eylemBul(hedef);
     if(ey){
       if(e.preventDefault) e.preventDefault();
-      if(ey==='tutileri') tutIleri();
+      if(ey==='yedekdisa') yedekDisaAktar();
+      else if(ey==='yedekice') yedekIceAktar();
+      else if(ey==='tutileri') tutIleri();
       else if(ey==='tutatla') tutBitir(true);
       else if(ey==='egitim'){ tutIstendi=true; KAYIT.tutorial=false; kayitYaz(); ayarKapat(); ekranAc('select'); }
       else if(ey==='karargah') kgAc();
@@ -2898,21 +3351,35 @@ function medeniyetSec(key){
   }
   document.addEventListener('click',isle,false);
   document.addEventListener('touchend',isle,false);
+  yonUygula();
+  var Uyg=eklenti('App');
+  if(Uyg && Uyg.addListener){
+    Uyg.addListener('backButton',function(){ if(!geriTusu() && Uyg.exitApp) Uyg.exitApp(); });
+    Uyg.addListener('appStateChange',function(s){ if(s && s.isActive===false) arkaPlanaGecti(); });
+  }
   var n=document.querySelectorAll('#civlist .civ').length;
   durum(DIL==='en'?(n+' civilizations — tap to inspect'):(n+' medeniyet — incelemek için dokun'));
 })();
 
 window.addEventListener('resize',function(){ if(civ[0]) boyutlandir(); },false);
-window.addEventListener('orientationchange',function(){ if(civ[0]) setTimeout(boyutlandir,150); },false);
+window.addEventListener('orientationchange',function(){ if(civ[0]) { setTimeout(boyutlandir,150); setTimeout(boyutlandir,500); } },false);
 
 let last=0;
+let _kareHata=0;
 function loop(ts){
-  if(!last) last=ts;
-  const dt=Math.min(0.05,(ts-last)/1000); last=ts;
-  if(!civ[0]){ requestAnimationFrame(loop); return; }   // secim ekranindayiz
-  if(!paused&&!over){ tick(dt); botThink(dt); }
-  draw(); refreshButtons();
-  if(!over||true) requestAnimationFrame(loop);
+  try{
+    if(!last) last=ts;
+    const dt=Math.min(0.05,(ts-last)/1000); last=ts;
+    if(!civ[0]){ requestAnimationFrame(loop); return; }   // secim ekranindayiz
+    if(!paused&&!over){ tick(dt); botThink(dt); }
+    draw(); refreshButtons();
+  }catch(e){
+    // Tek bir bozuk kare oyunu kilitlemesin: hatayi bildir, dongu devam etsin.
+    _kareHata++;
+    if(_kareHata===1 && typeof hataGoster==='function') hataGoster('Çizim hatası: '+(e&&e.message||e));
+    if(_kareHata>600){ donguVar=false; if(typeof hataGoster==='function') hataGoster('Oyun durduruldu (sürekli hata).'); return; }
+  }
+  requestAnimationFrame(loop);
 }
 
 
